@@ -1,0 +1,17 @@
+# =============================================================
+# TeamFlow Local Development Configuration - EXAMPLE FILE
+# =============================================================
+# INSTRUCTIONS:
+#   1. Copy this file: application-local.properties.example -> application-local.properties
+#   2. Fill in your actual local values in application-local.properties
+#   3. application-local.properties is git-ignored and will NOT be committed
+#   4. NEVER commit application-local.properties or any file with real credentials
+# =============================================================
+
+spring.datasource.url=jdbc:mysql://localhost:3306/teamflow_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+spring.datasource.username=root
+spring.datasource.password=<YOUR_DB_PASSWORD>
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+logging.level.com.teamflow=DEBUG

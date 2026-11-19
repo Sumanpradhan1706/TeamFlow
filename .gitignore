@@ -1,0 +1,89 @@
+# =============================================================
+# TeamFlow — Root .gitignore
+# =============================================================
+
+# ---- Java / Maven ----
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ---- Spring Boot local config (SECRETS — NEVER COMMIT) ----
+**/application-local.properties
+**/application-dev.properties
+**/application-prod.properties
+**/application-*.yml
+!**/application.properties
+!**/application.yml
+!**/application-local.properties.example
+
+# ---- Environment files (SECRETS — NEVER COMMIT) ----
+.env
+.env.*
+!.env.example
+
+# ---- Angular / Node.js ----
+node_modules/
+dist/
+.angular/
+.cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.tsbuildinfo
+
+# ---- IDE — VS Code ----
+# Keep .vscode/settings.json if committed intentionally
+# .vscode/
+.vscode/extensions.json.bak
+*.code-workspace
+
+# ---- IDE — IntelliJ IDEA ----
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ---- IDE — Eclipse ----
+.classpath
+.project
+.settings/
+
+# ---- OS ----
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+.DS_Store?
+._*
+
+# ---- Logs ----
+logs/
+*.log
+*.log.*
+
+# ---- Compiled output ----
+*.class
+*.pyc
+__pycache__/
+
+# ---- Miscellaneous ----
+*.bak
+*.tmp
+*.swp
+*~
