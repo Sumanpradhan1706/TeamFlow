@@ -1,0 +1,112 @@
+<div class="auth-shell">
+  <!-- Left Brand & Product Showcase Panel (Desktop) -->
+  <aside class="auth-brand-panel" aria-label="TeamFlow overview">
+    <div class="brand-glow" aria-hidden="true"></div>
+
+    <div class="brand-header">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="url(#tf-brand-grad)" />
+          <path
+            d="M9 11h14M16 11v11M11 17h5"
+            stroke="#ffffff"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <defs>
+            <linearGradient id="tf-brand-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#10b981" />
+              <stop offset="1" stop-color="#059669" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="brand-name">TeamFlow</span>
+    </div>
+
+    <div class="brand-body">
+      <div class="brand-pill">Modern Project Operations</div>
+      <h1 class="brand-headline">Plan, ship, and align your team in one workspace.</h1>
+      <p class="brand-copy">
+        Streamline sprints, track cross-functional deliverables, and keep every stakeholder in sync with zero clutter.
+      </p>
+
+      <ul class="brand-features">
+        <li>
+          <span class="feature-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Structured execution</strong>
+            <span>Projects, tasks, and milestones connected end-to-end.</span>
+          </div>
+        </li>
+        <li>
+          <span class="feature-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Real-time visibility</strong>
+            <span>Instant status clarity across teams and deadlines.</span>
+          </div>
+        </li>
+        <li>
+          <span class="feature-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Enterprise-grade security</strong>
+            <span>HttpOnly session cookies with CSRF protection.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <footer class="brand-footer">
+      <span>TeamFlow SaaS Workspace</span>
+      <span>•</span>
+      <span>Built for high-velocity teams</span>
+    </footer>
+  </aside>
+
+  <!-- Right Form Panel -->
+  <main class="auth-form-panel">
+    <header class="auth-topbar">
+      <div class="mobile-brand">
+        <div class="brand-mark brand-mark-sm">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#10b981" />
+            <path
+              d="M9 11h14M16 11v11M11 17h5"
+              stroke="#ffffff"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <span class="mobile-brand-name">TeamFlow</span>
+      </div>
+
+      <button
+        type="button"
+        class="theme-toggle-btn"
+        (click)="themeService.toggleTheme()"
+        [attr.aria-label]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+        [title]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+      >
+        @if (themeService.isDark()) {
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <span>Light</span>
+        } @else {
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <span>Dark</span>
+        }
+      </button>
+    </header>
+
+    <div class="auth-card-container">
+      <router-outlet />
+    </div>
+  </main>
+</div>
