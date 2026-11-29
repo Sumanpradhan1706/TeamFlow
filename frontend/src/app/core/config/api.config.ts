@@ -2,7 +2,7 @@ import { InjectionToken } from '@angular/core';
 
 /**
  * Injection token for the TeamFlow backend API base URL.
- * Defaults to 'http://localhost:8080/api' for local development.
+ * Defaults to '/api' for local development (forwarded by Angular's dev proxy).
  * Can be provided with a different value in app.config.ts or per environment.
  */
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
@@ -11,21 +11,27 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
 });
 
 /**
- * Default development base URL for the backend Spring Boot REST API.
+ * Default base URL for the backend Spring Boot REST API.
  */
-export const DEFAULT_API_BASE_URL = 'http://localhost:8080/api';
+export const DEFAULT_API_BASE_URL = '/api';
 
 /**
  * Centralized API endpoints map for consistent URL path resolution across services.
  */
 export const API_ENDPOINTS = {
   auth: {
+    csrf: '/auth/csrf',
     login: '/auth/login',
     register: '/auth/register',
     me: '/auth/me',
+    logout: '/auth/logout',
   },
+  dashboard: '/dashboard',
   projects: '/projects',
   tasks: '/tasks',
   teams: '/teams',
+  notifications: '/notifications',
+  activity: '/activity',
+  calendar: '/calendar',
   users: '/users',
 } as const;

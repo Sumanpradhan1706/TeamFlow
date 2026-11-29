@@ -1,9 +1,12 @@
 import { Component } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/guards';
+import { LoginComponent } from './features/auth/login/login.component';
+import { RegisterComponent } from './features/auth/register/register.component';
+import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 
 /**
- * Minimal route target placeholder for Phase 2A routing foundation.
+ * Minimal route target placeholder for Phase 2A/2B protected routes.
  * Actual feature components will be wired in subsequent phases.
  */
 @Component({
@@ -14,16 +17,21 @@ export class RoutePlaceholderComponent {}
 
 export const routes: Routes = [
   {
-    path: 'login',
-    component: RoutePlaceholderComponent,
+    path: '',
+    component: AuthLayoutComponent,
     canActivate: [guestGuard],
-    title: 'Sign In — TeamFlow',
-  },
-  {
-    path: 'register',
-    component: RoutePlaceholderComponent,
-    canActivate: [guestGuard],
-    title: 'Create Account — TeamFlow',
+    children: [
+      {
+        path: 'login',
+        component: LoginComponent,
+        title: 'Sign In — TeamFlow',
+      },
+      {
+        path: 'register',
+        component: RegisterComponent,
+        title: 'Create Account — TeamFlow',
+      },
+    ],
   },
   {
     path: 'dashboard',
