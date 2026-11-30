@@ -1,0 +1,284 @@
+<section class="overview-page">
+  <header class="overview-header">
+    <div class="header-left">
+      <div class="header-date">{{ today | date: 'EEEE, MMM d, y' }}</div>
+      <h1 class="overview-title">Overview</h1>
+      <p class="overview-subtitle">{{ subtitle() }}</p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/tasks" class="tf-btn tf-btn-secondary">Task Board</a>
+      <a routerLink="/projects" class="tf-btn tf-btn-primary">Create Project</a>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <app-skeleton-loader variant="cards" [count]="4" />
+    <div class="skeleton-spacer">
+      <app-skeleton-loader variant="rows" [count]="4" />
+    </div>
+  } @else if (error(); as err) {
+    <div class="tf-error-banner" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="tf-btn tf-btn-secondary" (click)="loadDashboard()">
+        Retry
+      </button>
+    </div>
+  } @else if (summary(); as data) {
+    <!-- KPI Summary Row -->
+    <div class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Projects</span>
+          <span class="kpi-trend">+12%</span>
+        </div>
+        <div class="kpi-value">{{ data.totalProjects }}</div>
+        <p class="kpi-meta">{{ data.teamMembersCount }} contributors active</p>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Active Projects</span>
+          <span class="kpi-trend">{{ activeProjectRatio() }}% of total</span>
+        </div>
+        <div class="kpi-value">{{ data.activeProjects }}</div>
+        <p class="kpi-meta">Currently in execution</p>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Tasks Assigned</span>
+          @if (data.overdueTasks > 0) {
+            <span class="kpi-trend trend-warn">{{ data.overdueTasks }} overdue</span>
+          } @else {
+            <span class="kpi-trend">On schedule</span>
+          }
+        </div>
+        <div class="kpi-value">{{ data.totalTasks }}</div>
+        <p class="kpi-meta">Across all projects</p>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Completed Tasks</span>
+          <span class="kpi-trend trend-success">{{ completionRate() }}%</span>
+        </div>
+        <div class="kpi-value">{{ data.completedTasks }}</div>
+        <p class="kpi-meta">Overall completion rate</p>
+      </article>
+    </div>
+
+    <!-- Balanced Two-Column Main Content -->
+    <div class="overview-columns">
+      <!-- Left Column: Project Overview, Task Distribution, Recent Activity -->
+      <div class="column-stack">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Project Overview</h2>
+              <p>Progress across active initiatives</p>
+            </div>
+            <a routerLink="/projects" class="panel-link">View all</a>
+          </div>
+
+          @if (data.recentProjects.length === 0) {
+            <app-empty-state
+              title="No projects yet"
+              description="Create your first project to track team progress."
+            />
+          } @else {
+            <div class="project-list">
+              @for (project of data.recentProjects; track project.id) {
+                <a [routerLink]="['/projects', project.id]" class="project-row">
+                  <div class="project-row-head">
+                    <span class="project-name">{{ project.name }}</span>
+                    <app-status-badge [value]="project.status" />
+                  </div>
+                  <div class="progress-track">
+                    <div
+                      class="progress-fill"
+                      [style.width.%]="project.progressPercentage"
+                    ></div>
+                  </div>
+                  <div class="project-row-meta">
+                    <span>{{ project.completedTaskCount }} of {{ project.taskCount }} tasks</span>
+                    <span>{{ project.progressPercentage }}%</span>
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Task Distribution</h2>
+              <p>Breakdown by workflow stage</p>
+            </div>
+            <a routerLink="/tasks" class="panel-link">Open board</a>
+          </div>
+
+          <div class="stacked-bar" role="img" aria-label="Task status distribution bar">
+            @for (item of taskDistribution(); track item.key) {
+              @if (item.percent > 0) {
+                <div
+                  class="stacked-segment"
+                  [style.width.%]="item.percent"
+                  [style.backgroundColor]="item.color"
+                  [title]="item.label + ': ' + item.count"
+                ></div>
+              }
+            }
+          </div>
+
+          <div class="distribution-list">
+            @for (item of taskDistribution(); track item.key) {
+              <div class="distribution-row">
+                <div class="dist-label">
+                  <span class="dist-dot" [style.backgroundColor]="item.color"></span>
+                  <span>{{ item.label }}</span>
+                </div>
+                <div class="dist-bar-track">
+                  <div
+                    class="dist-bar-fill"
+                    [style.width.%]="item.percent"
+                    [style.backgroundColor]="item.color"
+                  ></div>
+                </div>
+                <span class="dist-count">{{ item.count }} · {{ item.percent }}%</span>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Recent Activity</h2>
+              <p>Latest updates from your team</p>
+            </div>
+          </div>
+
+          @if (data.recentActivity.length === 0) {
+            <app-empty-state
+              title="No recent activity"
+              description="Updates will appear here as your team works."
+            />
+          } @else {
+            <div class="activity-list">
+              @for (item of data.recentActivity; track item.id) {
+                <div class="activity-item">
+                  <app-avatar
+                    [initials]="item.actorInitials"
+                    color="#3f3f46"
+                    [name]="item.actorName"
+                    size="xs"
+                  />
+                  <div class="activity-body">
+                    <p class="activity-text">
+                      <strong>{{ item.actorName }}</strong>
+                      {{ item.action }}
+                      <span class="activity-target">{{ item.targetTitle }}</span>
+                    </p>
+                    <span class="activity-time">
+                      @if (item.projectName) {
+                        {{ item.projectName }} ·
+                      }
+                      {{ item.createdAt | date: 'MMM d, h:mm a' }}
+                    </span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </div>
+
+      <!-- Right Column: Upcoming Deadlines & Workspace Summary -->
+      <div class="column-stack">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Upcoming Deadlines</h2>
+              <p>Deliverables due soonest</p>
+            </div>
+            <a routerLink="/calendar" class="panel-link">Calendar</a>
+          </div>
+
+          @if (data.upcomingTasks.length === 0) {
+            <app-empty-state
+              title="No upcoming deadlines"
+              description="All scheduled deliverables are up to date."
+            />
+          } @else {
+            <div class="deadline-list">
+              @for (task of data.upcomingTasks; track task.id) {
+                <a
+                  [routerLink]="['/tasks']"
+                  [queryParams]="{ search: task.title }"
+                  class="deadline-item"
+                >
+                  <div class="deadline-main">
+                    <span class="deadline-title">{{ task.title }}</span>
+                    <span class="deadline-sub">
+                      {{ task.projectName }}
+                      @if (task.assignee) {
+                        · {{ task.assignee.fullName }}
+                      }
+                    </span>
+                  </div>
+                  <div class="deadline-right">
+                    <div class="deadline-badges">
+                      <app-status-badge [value]="task.status" />
+                      <app-status-badge [value]="task.priority" />
+                    </div>
+                    <span class="deadline-date">{{ task.dueDate | date: 'MMM d' }}</span>
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Attention &amp; Summary</h2>
+              <p>Items requiring review</p>
+            </div>
+            <a routerLink="/notifications" class="panel-link">Notifications</a>
+          </div>
+
+          <div class="summary-rows">
+            <a routerLink="/notifications" class="summary-row">
+              <div class="summary-row-info">
+                <span class="summary-row-title">Unread notifications</span>
+                <span class="summary-row-sub">Task assignments, mentions, and updates</span>
+              </div>
+              <span class="summary-count">{{ data.unreadNotificationsCount }}</span>
+            </a>
+
+            <a routerLink="/tasks" class="summary-row">
+              <div class="summary-row-info">
+                <span class="summary-row-title">Overdue tasks</span>
+                <span class="summary-row-sub">Tasks past their target due date</span>
+              </div>
+              <span class="summary-count" [class.is-alert]="data.overdueTasks > 0">
+                {{ data.overdueTasks }}
+              </span>
+            </a>
+
+            <a routerLink="/team" class="summary-row">
+              <div class="summary-row-info">
+                <span class="summary-row-title">Active team members</span>
+                <span class="summary-row-sub">Collaborators across workspace projects</span>
+              </div>
+              <span class="summary-count">{{ data.teamMembersCount }}</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  }
+</section>

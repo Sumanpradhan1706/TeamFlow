@@ -1,0 +1,268 @@
+<section class="projects-page">
+  <header class="tf-page-header">
+    <div>
+      <h1 class="tf-page-title">Projects</h1>
+      <p class="tf-page-subtitle">
+        Manage team initiatives, track delivery milestones, and monitor progress.
+      </p>
+    </div>
+
+    <button type="button" class="tf-btn tf-btn-primary" (click)="openCreateModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      <span>New Project</span>
+    </button>
+  </header>
+
+  <!-- Filter & Controls Bar -->
+  <div class="controls-bar tf-card">
+    <div class="tf-tabs" role="tablist" aria-label="Filter projects by status">
+      @for (opt of statusOptions; track opt.value) {
+        <button
+          type="button"
+          class="tf-tab"
+          [class.is-active]="statusFilter() === opt.value"
+          (click)="statusFilter.set(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+
+    <div class="controls-right">
+      <input
+        type="search"
+        class="tf-input search-input"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Search projects..."
+        aria-label="Search projects"
+      />
+
+      <select
+        class="tf-select sort-select"
+        [ngModel]="sortBy()"
+        (ngModelChange)="sortBy.set($event)"
+        aria-label="Sort projects"
+      >
+        <option value="dueDate">Sort: Due Date</option>
+        <option value="progress">Sort: Progress</option>
+        <option value="name">Sort: Name</option>
+      </select>
+
+      <div class="tf-segmented" role="group" aria-label="View mode">
+        <button
+          type="button"
+          [class.is-active]="viewMode() === 'grid'"
+          (click)="viewMode.set('grid')"
+          aria-label="Grid view"
+        >
+          Grid
+        </button>
+        <button
+          type="button"
+          [class.is-active]="viewMode() === 'list'"
+          (click)="viewMode.set('list')"
+          aria-label="List view"
+        >
+          List
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-skeleton-loader variant="cards" [count]="6" />
+  } @else if (error(); as err) {
+    <div class="tf-error-banner" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="tf-btn tf-btn-secondary" (click)="loadProjects()">
+        Retry
+      </button>
+    </div>
+  } @else if (filteredProjects().length === 0) {
+    <app-empty-state
+      title="No projects found"
+      description="Try adjusting your search or status filter, or create a new project."
+      actionLabel="Create Project"
+      (action)="openCreateModal()"
+    />
+  } @else if (viewMode() === 'grid') {
+    <div class="projects-grid">
+      @for (project of filteredProjects(); track project.id) {
+        <a [routerLink]="['/projects', project.id]" class="tf-card project-card">
+          <div class="project-card-top">
+            <app-status-badge [value]="project.status" />
+            <span class="health-pill">{{ getHealthLabel(project) }}</span>
+          </div>
+
+          <h2 class="project-title">{{ project.name }}</h2>
+          <p class="project-desc">{{ project.description || 'No description provided.' }}</p>
+
+          <div class="progress-section">
+            <div class="progress-labels">
+              <span>Progress</span>
+              <span>{{ project.progressPercentage }}%</span>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                [style.width.%]="project.progressPercentage"
+              ></div>
+            </div>
+          </div>
+
+          <div class="project-card-footer">
+            <div class="avatar-stack">
+              @for (member of project.members.slice(0, 4); track member.id) {
+                <app-avatar
+                  [initials]="member.initials"
+                  [color]="member.avatarColor"
+                  [name]="member.fullName"
+                  size="xs"
+                />
+              }
+              @if (project.members.length > 4) {
+                <span class="avatar-more">+{{ project.members.length - 4 }}</span>
+              }
+            </div>
+
+            <div class="project-stats">
+              <span>{{ project.completedTaskCount }}/{{ project.taskCount }} tasks</span>
+              @if (project.dueDate) {
+                <span>Due {{ project.dueDate | date: 'MMM d' }}</span>
+              }
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  } @else {
+    <div class="tf-table-wrap tf-card">
+      <table class="tf-table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Owner</th>
+            <th>Progress</th>
+            <th>Tasks</th>
+            <th>Due Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (project of filteredProjects(); track project.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/projects', project.id]" class="table-project-link">
+                  <span>{{ project.name }}</span>
+                </a>
+              </td>
+              <td><app-status-badge [value]="project.status" /></td>
+              <td>{{ project.owner?.fullName || 'Unassigned' }}</td>
+              <td>{{ project.progressPercentage }}%</td>
+              <td>{{ project.completedTaskCount }}/{{ project.taskCount }}</td>
+              <td>{{ project.dueDate ? (project.dueDate | date: 'MMM d, y') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Create Project Modal -->
+  @if (showCreateModal()) {
+    <div class="tf-modal-backdrop" (click)="closeCreateModal()" role="presentation">
+      <div class="tf-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="create-project-title">
+        <div class="tf-modal-header">
+          <h2 id="create-project-title">Create New Project</h2>
+          <button type="button" class="tf-modal-close" (click)="closeCreateModal()" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form [formGroup]="createForm" (ngSubmit)="submitCreateProject()" class="tf-form-grid">
+          <div class="tf-field">
+            <label for="proj-name">Project Name *</label>
+            <input id="proj-name" type="text" class="tf-input" formControlName="name" placeholder="e.g., Customer Portal Redesign" />
+          </div>
+
+          <div class="tf-field">
+            <label for="proj-desc">Description</label>
+            <textarea id="proj-desc" rows="3" class="tf-textarea" formControlName="description" placeholder="Describe project goals and scope..."></textarea>
+          </div>
+
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="proj-status">Status</label>
+              <select id="proj-status" class="tf-select" formControlName="status">
+                <option value="PLANNING">Planning</option>
+                <option value="ACTIVE">Active</option>
+                <option value="ON_HOLD">On Hold</option>
+                <option value="COMPLETED">Completed</option>
+              </select>
+            </div>
+
+            <div class="tf-field">
+              <label>Accent Color</label>
+              <div class="color-picker">
+                @for (c of colorPalette; track c) {
+                  <button
+                    type="button"
+                    class="color-swatch"
+                    [style.backgroundColor]="c"
+                    [class.is-selected]="createForm.controls.color.value === c"
+                    (click)="createForm.controls.color.setValue(c)"
+                    [attr.aria-label]="'Select color ' + c"
+                  ></button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="proj-start">Start Date</label>
+              <input id="proj-start" type="date" class="tf-input" formControlName="startDate" />
+            </div>
+
+            <div class="tf-field">
+              <label for="proj-due">Target Due Date</label>
+              <input id="proj-due" type="date" class="tf-input" formControlName="dueDate" />
+            </div>
+          </div>
+
+          @if (teamMembers().length > 0) {
+            <div class="tf-field">
+              <label>Team Members</label>
+              <div class="member-checklist">
+                @for (member of teamMembers(); track member.id) {
+                  <label class="member-check-item">
+                    <input
+                      type="checkbox"
+                      [checked]="selectedMemberIds().includes(member.id)"
+                      (change)="toggleMemberSelection(member.id)"
+                    />
+                    <span>{{ member.fullName }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="tf-modal-footer">
+            <button type="button" class="tf-btn tf-btn-secondary" (click)="closeCreateModal()" [disabled]="submitting()">
+              Cancel
+            </button>
+            <button type="submit" class="tf-btn tf-btn-primary" [disabled]="submitting()">
+              {{ submitting() ? 'Creating...' : 'Create Project' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</section>

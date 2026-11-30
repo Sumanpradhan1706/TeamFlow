@@ -1,0 +1,76 @@
+.filter-bar {
+  margin-bottom: 1.25rem;
+  padding: 0.625rem 0.875rem;
+}
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.notification-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+
+  &.is-unread {
+    border-color: var(--color-border-hover);
+  }
+}
+
+.notif-dot-col {
+  width: 0.625rem;
+  padding-top: 0.35rem;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.unread-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.notif-message {
+  margin: 0.25rem 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.notif-time {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.notif-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.read-label {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}

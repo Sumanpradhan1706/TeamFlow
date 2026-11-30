@@ -1,0 +1,78 @@
+<section class="profile-page">
+  <header class="tf-page-header">
+    <div>
+      <h1 class="tf-page-title">Profile</h1>
+      <p class="tf-page-subtitle">Your TeamFlow account identity and workspace summary.</p>
+    </div>
+  </header>
+
+  <div class="profile-grid">
+    <aside class="tf-card profile-summary-card">
+      <div class="profile-hero">
+        <app-avatar [initials]="initials()" color="#3f3f46" size="lg" presence="ONLINE" />
+        <div>
+          <h2>{{ currentUser()?.firstName }} {{ currentUser()?.lastName }}</h2>
+          <p>{{ currentUser()?.email }}</p>
+          @if (currentUser()?.role; as role) {
+            <app-status-badge [value]="role" />
+          }
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="stat-item">
+          <span class="stat-label">Workspace Projects</span>
+          <strong>{{ summary()?.totalProjects ?? '—' }}</strong>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Completed Tasks</span>
+          <strong>{{ summary()?.completedTasks ?? '—' }}</strong>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Auth Mode</span>
+          <strong>HttpOnly JWT Cookie</strong>
+        </div>
+      </div>
+    </aside>
+
+    <article class="tf-card">
+      <h2 class="card-heading">Personal Information</h2>
+      <p class="demo-note">
+        Current release uses mock/in-memory business data. Edits below are for preview only and do not permanently persist.
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="saveLocalProfile()" class="tf-form-grid">
+        <div class="tf-form-row">
+          <div class="tf-field">
+            <label for="prof-first">First Name</label>
+            <input id="prof-first" type="text" class="tf-input" formControlName="firstName" />
+          </div>
+          <div class="tf-field">
+            <label for="prof-last">Last Name</label>
+            <input id="prof-last" type="text" class="tf-input" formControlName="lastName" />
+          </div>
+        </div>
+
+        <div class="tf-field">
+          <label for="prof-email">Work Email</label>
+          <input id="prof-email" type="email" class="tf-input" formControlName="email" />
+        </div>
+
+        <div class="tf-form-row">
+          <div class="tf-field">
+            <label for="prof-title">Job Title</label>
+            <input id="prof-title" type="text" class="tf-input" formControlName="jobTitle" />
+          </div>
+          <div class="tf-field">
+            <label for="prof-tz">Timezone</label>
+            <input id="prof-tz" type="text" class="tf-input" formControlName="timezone" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="tf-btn tf-btn-primary">Preview Changes</button>
+        </div>
+      </form>
+    </article>
+  </div>
+</section>

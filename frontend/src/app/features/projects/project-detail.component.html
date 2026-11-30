@@ -1,0 +1,348 @@
+<section class="project-detail-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/projects">Projects</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ project()?.name || 'Project Details' }}</span>
+  </nav>
+
+  @if (loading()) {
+    <app-skeleton-loader variant="cards" [count]="3" />
+  } @else if (error(); as err) {
+    <div class="tf-error-banner" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="tf-btn tf-btn-secondary" (click)="loadProjectWorkspace()">
+        Retry
+      </button>
+    </div>
+  } @else if (project(); as proj) {
+    <!-- Project Header Card -->
+    <header class="tf-card detail-header">
+      <div class="detail-title-row">
+        <div class="detail-title-left">
+          <div>
+            <div class="title-with-badge">
+              <h1>{{ proj.name }}</h1>
+              <app-status-badge [value]="proj.status" />
+            </div>
+            <p class="detail-meta">
+              Owner: <strong>{{ proj.owner?.fullName || 'Unassigned' }}</strong>
+              @if (proj.dueDate) {
+                <span> · Due {{ proj.dueDate | date: 'MMM d, y' }}</span>
+              }
+            </p>
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <button type="button" class="tf-btn tf-btn-secondary" (click)="openEditModal()">Edit</button>
+          <button type="button" class="tf-btn tf-btn-danger" (click)="deleteProject()">Delete</button>
+        </div>
+      </div>
+
+      <div class="detail-progress-bar">
+        <div class="progress-info">
+          <span>Overall Progress ({{ proj.completedTaskCount }} of {{ proj.taskCount }} tasks complete)</span>
+          <strong>{{ proj.progressPercentage }}%</strong>
+        </div>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [style.width.%]="proj.progressPercentage"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Workspace Tabs -->
+      <div class="tf-tabs detail-tabs" role="tablist">
+        <button type="button" class="tf-tab" [class.is-active]="activeTab() === 'overview'" (click)="activeTab.set('overview')">
+          Overview
+        </button>
+        <button type="button" class="tf-tab" [class.is-active]="activeTab() === 'tasks'" (click)="activeTab.set('tasks')">
+          Tasks ({{ tasks().length }})
+        </button>
+        <button type="button" class="tf-tab" [class.is-active]="activeTab() === 'team'" (click)="activeTab.set('team')">
+          Team ({{ proj.members.length }})
+        </button>
+        <button type="button" class="tf-tab" [class.is-active]="activeTab() === 'activity'" (click)="activeTab.set('activity')">
+          Activity
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab Panels -->
+    @switch (activeTab()) {
+      @case ('overview') {
+        <div class="overview-grid">
+          <article class="tf-card">
+            <h2 class="section-heading">Project Description</h2>
+            <p class="description-text">{{ proj.description || 'No description provided.' }}</p>
+
+            <div class="stats-row">
+              <div class="stat-box">
+                <span class="stat-label">Start Date</span>
+                <strong>{{ proj.startDate ? (proj.startDate | date: 'MMM d, y') : '—' }}</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Target Due</span>
+                <strong>{{ proj.dueDate ? (proj.dueDate | date: 'MMM d, y') : '—' }}</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Tasks</span>
+                <strong>{{ proj.completedTaskCount }} / {{ proj.taskCount }}</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="tf-card">
+            <h2 class="section-heading">Upcoming Deliverables</h2>
+            @if (tasks().length === 0) {
+              <app-empty-state
+                title="No tasks yet"
+                description="Add tasks to track deliverables for this project."
+                actionLabel="Add Task"
+                (action)="openCreateTaskModal()"
+              />
+            } @else {
+              <div class="mini-task-list">
+                @for (task of tasks().slice(0, 5); track task.id) {
+                  <div class="mini-task-row">
+                    <div>
+                      <div class="mini-task-title">{{ task.title }}</div>
+                      <div class="mini-task-sub">
+                        {{ task.assignee?.fullName || 'Unassigned' }}
+                        @if (task.dueDate) {
+                          • Due {{ task.dueDate | date: 'MMM d' }}
+                        }
+                      </div>
+                    </div>
+                    <app-status-badge [value]="task.status" />
+                  </div>
+                }
+              </div>
+            }
+          </article>
+        </div>
+      }
+
+      @case ('tasks') {
+        <div class="tasks-tab-header">
+          <h2 class="section-heading">Project Board</h2>
+          <button type="button" class="tf-btn tf-btn-primary" (click)="openCreateTaskModal()">
+            + Add Task
+          </button>
+        </div>
+
+        @if (tasks().length === 0) {
+          <app-empty-state
+            title="No tasks in this project"
+            description="Create a task to get started on this project board."
+            actionLabel="Create Task"
+            (action)="openCreateTaskModal()"
+          />
+        } @else {
+          <div class="mini-kanban">
+            @for (col of taskColumns; track col.status) {
+              <div class="mini-kanban-col">
+                <div class="col-header">
+                  <span>{{ col.label }}</span>
+                  <span class="col-count">{{ tasksByColumn()[col.status].length }}</span>
+                </div>
+                <div class="col-cards">
+                  @for (task of tasksByColumn()[col.status]; track task.id) {
+                    <article class="tf-card task-mini-card">
+                      <div class="task-mini-top">
+                        <app-status-badge [value]="task.priority" />
+                        @if (task.dueDate) {
+                          <span class="task-due">{{ task.dueDate | date: 'MMM d' }}</span>
+                        }
+                      </div>
+                      <h3 class="task-mini-title">{{ task.title }}</h3>
+                      <div class="task-mini-footer">
+                        @if (task.assignee; as assignee) {
+                          <app-avatar [initials]="assignee.initials" [color]="assignee.avatarColor" [name]="assignee.fullName" size="xs" />
+                        } @else {
+                          <span class="unassigned-label">Unassigned</span>
+                        }
+
+                        <select
+                          class="status-select"
+                          [value]="task.status"
+                          (change)="changeTaskStatus(task, $any($event.target).value)"
+                          [attr.aria-label]="'Change status for ' + task.title"
+                        >
+                          <option value="TODO">To Do</option>
+                          <option value="IN_PROGRESS">In Progress</option>
+                          <option value="IN_REVIEW">In Review</option>
+                          <option value="DONE">Done</option>
+                        </select>
+                      </div>
+                    </article>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      }
+
+      @case ('team') {
+        @if (proj.members.length === 0) {
+          <app-empty-state title="No team members assigned" description="Edit the project to assign team members." />
+        } @else {
+          <div class="team-grid">
+            @for (member of proj.members; track member.id) {
+              <article class="tf-card member-card">
+                <app-avatar
+                  [initials]="member.initials"
+                  [color]="member.avatarColor"
+                  [name]="member.fullName"
+                  [presence]="member.status"
+                  size="md"
+                />
+                <div class="member-info">
+                  <h3>{{ member.fullName }}</h3>
+                  <p>{{ member.jobTitle }}</p>
+                  <div class="member-badges">
+                    <app-status-badge [value]="member.role" />
+                    <span class="member-tasks-count">{{ getMemberTaskCount(member.id) }} tasks in project</span>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      }
+
+      @case ('activity') {
+        <div class="tf-card">
+          @if (projectActivities().length === 0) {
+            <app-empty-state title="No activity recorded yet" description="Actions on this project will appear here." />
+          } @else {
+            <div class="timeline">
+              @for (item of projectActivities(); track item.id) {
+                <div class="timeline-item">
+                  <app-avatar [initials]="item.actorInitials" [color]="item.actorColor" [name]="item.actorName" size="sm" />
+                  <div>
+                    <p class="timeline-text">
+                      <strong>{{ item.actorName }}</strong> {{ item.action }} <strong>{{ item.targetTitle }}</strong>
+                    </p>
+                    <span class="timeline-time">{{ item.createdAt | date: 'MMM d, y • h:mm a' }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+
+  <!-- Edit Project Modal -->
+  @if (showEditModal()) {
+    <div class="tf-modal-backdrop" (click)="showEditModal.set(false)" role="presentation">
+      <div class="tf-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <div class="tf-modal-header">
+          <h2>Edit Project</h2>
+          <button type="button" class="tf-modal-close" (click)="showEditModal.set(false)" aria-label="Close">✕</button>
+        </div>
+
+        <form [formGroup]="editForm" (ngSubmit)="saveProjectEdit()" class="tf-form-grid">
+          <div class="tf-field">
+            <label for="edit-proj-name">Project Name *</label>
+            <input id="edit-proj-name" type="text" class="tf-input" formControlName="name" />
+          </div>
+          <div class="tf-field">
+            <label for="edit-proj-desc">Description</label>
+            <textarea id="edit-proj-desc" rows="3" class="tf-textarea" formControlName="description"></textarea>
+          </div>
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="edit-proj-status">Status</label>
+              <select id="edit-proj-status" class="tf-select" formControlName="status">
+                <option value="PLANNING">Planning</option>
+                <option value="ACTIVE">Active</option>
+                <option value="ON_HOLD">On Hold</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="ARCHIVED">Archived</option>
+              </select>
+            </div>
+            <div class="tf-field">
+              <label for="edit-proj-due">Due Date</label>
+              <input id="edit-proj-due" type="date" class="tf-input" formControlName="dueDate" />
+            </div>
+          </div>
+          <div class="tf-modal-footer">
+            <button type="button" class="tf-btn tf-btn-secondary" (click)="showEditModal.set(false)">Cancel</button>
+            <button type="submit" class="tf-btn tf-btn-primary" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Create Task Modal -->
+  @if (showTaskModal()) {
+    <div class="tf-modal-backdrop" (click)="showTaskModal.set(false)" role="presentation">
+      <div class="tf-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <div class="tf-modal-header">
+          <h2>Add Task to Project</h2>
+          <button type="button" class="tf-modal-close" (click)="showTaskModal.set(false)" aria-label="Close">✕</button>
+        </div>
+
+        <form [formGroup]="taskForm" (ngSubmit)="submitCreateTask()" class="tf-form-grid">
+          <div class="tf-field">
+            <label for="pt-title">Task Title *</label>
+            <input id="pt-title" type="text" class="tf-input" formControlName="title" placeholder="e.g., Implement API integration tests" />
+          </div>
+          <div class="tf-field">
+            <label for="pt-desc">Description</label>
+            <textarea id="pt-desc" rows="3" class="tf-textarea" formControlName="description"></textarea>
+          </div>
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="pt-status">Status</label>
+              <select id="pt-status" class="tf-select" formControlName="status">
+                <option value="TODO">To Do</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="IN_REVIEW">In Review</option>
+                <option value="DONE">Done</option>
+              </select>
+            </div>
+            <div class="tf-field">
+              <label for="pt-priority">Priority</label>
+              <select id="pt-priority" class="tf-select" formControlName="priority">
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="URGENT">Urgent</option>
+              </select>
+            </div>
+          </div>
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="pt-assignee">Assignee</label>
+              <select id="pt-assignee" class="tf-select" formControlName="assigneeId">
+                <option value="">Unassigned</option>
+                @for (m of allMembers(); track m.id) {
+                  <option [value]="m.id">{{ m.fullName }}</option>
+                }
+              </select>
+            </div>
+            <div class="tf-field">
+              <label for="pt-due">Due Date</label>
+              <input id="pt-due" type="date" class="tf-input" formControlName="dueDate" />
+            </div>
+          </div>
+          <div class="tf-modal-footer">
+            <button type="button" class="tf-btn tf-btn-secondary" (click)="showTaskModal.set(false)">Cancel</button>
+            <button type="submit" class="tf-btn tf-btn-primary" [disabled]="saving()">
+              {{ saving() ? 'Creating...' : 'Create Task' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</section>

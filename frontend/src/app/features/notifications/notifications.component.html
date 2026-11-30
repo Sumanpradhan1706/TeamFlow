@@ -1,0 +1,85 @@
+<section class="notifications-page">
+  <header class="tf-page-header">
+    <div>
+      <h1 class="tf-page-title">Notifications</h1>
+      <p class="tf-page-subtitle">
+        Stay up to date with task assignments, project updates, and upcoming deadlines.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="tf-btn tf-btn-secondary"
+      (click)="markAllAsRead()"
+      [disabled]="markingAll() || unreadCount() === 0"
+    >
+      {{ markingAll() ? 'Marking...' : 'Mark all as read' }}
+    </button>
+  </header>
+
+  <div class="tf-card tf-tabs filter-bar" role="tablist" aria-label="Notification filters">
+    <button type="button" class="tf-tab" [class.is-active]="filter() === 'ALL'" (click)="filter.set('ALL')">
+      All ({{ notifications().length }})
+    </button>
+    <button type="button" class="tf-tab" [class.is-active]="filter() === 'UNREAD'" (click)="filter.set('UNREAD')">
+      Unread ({{ unreadCount() }})
+    </button>
+    <button type="button" class="tf-tab" [class.is-active]="filter() === 'TASK_ASSIGNED'" (click)="filter.set('TASK_ASSIGNED')">
+      Assignments
+    </button>
+    <button type="button" class="tf-tab" [class.is-active]="filter() === 'TASK_COMPLETED'" (click)="filter.set('TASK_COMPLETED')">
+      Completions
+    </button>
+    <button type="button" class="tf-tab" [class.is-active]="filter() === 'DEADLINE_REMINDER'" (click)="filter.set('DEADLINE_REMINDER')">
+      Deadlines
+    </button>
+    <button type="button" class="tf-tab" [class.is-active]="filter() === 'PROJECT_UPDATED'" (click)="filter.set('PROJECT_UPDATED')">
+      Project Updates
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-skeleton-loader variant="rows" [count]="5" />
+  } @else if (error(); as err) {
+    <div class="tf-error-banner" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="tf-btn tf-btn-secondary" (click)="loadNotifications()">Retry</button>
+    </div>
+  } @else if (filteredNotifications().length === 0) {
+    <app-empty-state
+      title="No notifications"
+      description="You have no notifications matching this filter."
+    />
+  } @else {
+    <div class="notifications-list">
+      @for (item of filteredNotifications(); track item.id) {
+        <article class="tf-card notification-card" [class.is-unread]="!item.read">
+          <div class="notif-dot-col">
+            @if (!item.read) {
+              <span class="unread-dot" aria-label="Unread"></span>
+            }
+          </div>
+
+          <div class="notif-body">
+            <div class="notif-top">
+              <h2>{{ item.title }}</h2>
+              <app-status-badge [value]="item.type" />
+            </div>
+            <p class="notif-message">{{ item.message }}</p>
+            <span class="notif-time">{{ item.createdAt | date: 'MMM d, y • h:mm a' }}</span>
+          </div>
+
+          <div class="notif-actions">
+            @if (!item.read) {
+              <button type="button" class="tf-btn tf-btn-secondary" (click)="markAsRead(item)">
+                Mark read
+              </button>
+            } @else {
+              <span class="read-label">Read</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

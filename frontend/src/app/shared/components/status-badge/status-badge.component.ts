@@ -14,10 +14,10 @@ import { Component, Input } from '@angular/core';
       .tf-badge {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.2rem 0.6rem;
-        border-radius: var(--radius-full);
-        font-size: var(--font-size-xs);
+        gap: 0.35rem;
+        padding: 0.125rem 0.5rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.6875rem;
         font-weight: var(--font-weight-medium);
         border: 1px solid transparent;
         white-space: nowrap;
