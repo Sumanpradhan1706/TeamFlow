@@ -1,0 +1,403 @@
+<section class="tasks-page">
+  <header class="tf-page-header">
+    <div>
+      <h1 class="tf-page-title">Tasks &amp; Kanban Board</h1>
+      <p class="tf-page-subtitle">
+        Track deliverables, drag cards across workflow stages, and filter by priority or owner.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <div class="tf-segmented" role="group" aria-label="Task view mode">
+        <button
+          type="button"
+          [class.is-active]="viewMode() === 'board'"
+          (click)="viewMode.set('board')"
+        >
+          Board
+        </button>
+        <button
+          type="button"
+          [class.is-active]="viewMode() === 'list'"
+          (click)="viewMode.set('list')"
+        >
+          List
+        </button>
+      </div>
+
+      <button type="button" class="tf-btn tf-btn-primary" (click)="openCreateModal()">
+        New Task
+      </button>
+    </div>
+  </header>
+
+  <!-- Filters Bar -->
+  <div class="tf-card filters-bar">
+    <input
+      type="search"
+      class="tf-input filter-search"
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+      placeholder="Search tasks or tags..."
+      aria-label="Search tasks"
+    />
+
+    <select
+      class="tf-select filter-select"
+      [ngModel]="projectFilter() ?? ''"
+      (ngModelChange)="projectFilter.set($event ? +$event : null)"
+      aria-label="Filter by project"
+    >
+      <option value="">All Projects</option>
+      @for (p of projects(); track p.id) {
+        <option [value]="p.id">{{ p.name }}</option>
+      }
+    </select>
+
+    <select
+      class="tf-select filter-select"
+      [ngModel]="priorityFilter()"
+      (ngModelChange)="priorityFilter.set($event)"
+      aria-label="Filter by priority"
+    >
+      <option value="">All Priorities</option>
+      <option value="URGENT">Urgent</option>
+      <option value="HIGH">High</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="LOW">Low</option>
+    </select>
+
+    <select
+      class="tf-select filter-select"
+      [ngModel]="assigneeFilter() ?? ''"
+      (ngModelChange)="assigneeFilter.set($event ? +$event : null)"
+      aria-label="Filter by assignee"
+    >
+      <option value="">All Assignees</option>
+      @for (m of teamMembers(); track m.id) {
+        <option [value]="m.id">{{ m.fullName }}</option>
+      }
+    </select>
+
+    @if (viewMode() === 'list') {
+      <select
+        class="tf-select filter-select"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+        aria-label="Filter by status"
+      >
+        <option value="">All Statuses</option>
+        <option value="TODO">To Do</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="IN_REVIEW">In Review</option>
+        <option value="DONE">Done</option>
+      </select>
+    }
+
+    @if (searchQuery() || statusFilter() || priorityFilter() || projectFilter() || assigneeFilter()) {
+      <button type="button" class="tf-btn tf-btn-secondary" (click)="clearFilters()">
+        Reset
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-skeleton-loader variant="board" />
+  } @else if (error(); as err) {
+    <div class="tf-error-banner" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="tf-btn tf-btn-secondary" (click)="loadData()">Retry</button>
+    </div>
+  } @else if (filteredTasks().length === 0) {
+    <app-empty-state
+      title="No matching tasks"
+      description="Adjust your filters or create a new task to get moving."
+      actionLabel="Create Task"
+      (action)="openCreateModal()"
+    />
+  } @else if (viewMode() === 'board') {
+    <div class="kanban-board" cdkDropListGroup>
+      @for (col of columns; track col.status) {
+        <section
+          class="kanban-column"
+          cdkDropList
+          [cdkDropListData]="tasksByStatus()[col.status]"
+          (cdkDropListDropped)="onColumnDrop($event, col.status)"
+          [attr.aria-label]="col.label + ' column'"
+        >
+          <header class="column-header">
+            <div class="column-title-wrap">
+              <span class="column-dot" [style.backgroundColor]="col.accent"></span>
+              <h2>{{ col.label }}</h2>
+            </div>
+            <span class="column-count">{{ tasksByStatus()[col.status].length }}</span>
+          </header>
+
+          <div class="column-body">
+            @for (task of tasksByStatus()[col.status]; track task.id) {
+              <article
+                class="tf-card kanban-card"
+                cdkDrag
+                [cdkDragData]="task"
+              >
+                <div class="card-top">
+                  <app-status-badge [value]="task.priority" />
+                  <button
+                    type="button"
+                    class="card-open-btn"
+                    (click)="openTaskDetail(task)"
+                    [attr.aria-label]="'Open details for ' + task.title"
+                  >
+                    Details
+                  </button>
+                </div>
+
+                <h3 class="card-title" (click)="openTaskDetail(task)">{{ task.title }}</h3>
+                <p class="card-project">{{ task.projectName }}</p>
+
+                @if (task.tags.length > 0) {
+                  <div class="card-tags">
+                    @for (tag of task.tags.slice(0, 3); track tag) {
+                      <span class="tag-chip">#{{ tag }}</span>
+                    }
+                  </div>
+                }
+
+                <div class="card-footer">
+                  <div class="card-assignee">
+                    @if (task.assignee; as assignee) {
+                      <app-avatar
+                        [initials]="assignee.initials"
+                        [color]="assignee.avatarColor"
+                        [name]="assignee.fullName"
+                        size="xs"
+                      />
+                      <span class="assignee-name">{{ assignee.firstName }}</span>
+                    } @else {
+                      <span class="unassigned-text">Unassigned</span>
+                    }
+                  </div>
+
+                  <div class="card-right">
+                    @if (task.dueDate) {
+                      <span class="due-text">{{ task.dueDate | date: 'MMM d' }}</span>
+                    }
+                    <select
+                      class="quick-status-select"
+                      [value]="task.status"
+                      (change)="updateTaskStatus(task, $any($event.target).value)"
+                      [attr.aria-label]="'Move ' + task.title"
+                    >
+                      <option value="TODO">To Do</option>
+                      <option value="IN_PROGRESS">In Progress</option>
+                      <option value="IN_REVIEW">In Review</option>
+                      <option value="DONE">Done</option>
+                    </select>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  } @else {
+    <div class="tf-card tf-table-wrap">
+      <table class="tf-table">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Assignee</th>
+            <th>Due Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (task of filteredTasks(); track task.id) {
+            <tr (click)="openTaskDetail(task)" class="clickable-row">
+              <td>
+                <span class="row-title">{{ task.title }}</span>
+              </td>
+              <td>{{ task.projectName }}</td>
+              <td><app-status-badge [value]="task.status" /></td>
+              <td><app-status-badge [value]="task.priority" /></td>
+              <td>{{ task.assignee?.fullName || 'Unassigned' }}</td>
+              <td>{{ task.dueDate ? (task.dueDate | date: 'MMM d, y') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Create Task Modal -->
+  @if (showCreateModal()) {
+    <div class="tf-modal-backdrop" (click)="showCreateModal.set(false)" role="presentation">
+      <div class="tf-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="new-task-title">
+        <div class="tf-modal-header">
+          <h2 id="new-task-title">Create New Task</h2>
+          <button type="button" class="tf-modal-close" (click)="showCreateModal.set(false)" aria-label="Close">✕</button>
+        </div>
+
+        <form [formGroup]="createForm" (ngSubmit)="submitCreateTask()" class="tf-form-grid">
+          <div class="tf-field">
+            <label for="ct-title">Title *</label>
+            <input id="ct-title" type="text" class="tf-input" formControlName="title" placeholder="e.g., Implement dark mode tokens" />
+          </div>
+
+          <div class="tf-field">
+            <label for="ct-desc">Description</label>
+            <textarea id="ct-desc" rows="3" class="tf-textarea" formControlName="description" placeholder="Acceptance criteria and notes..."></textarea>
+          </div>
+
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="ct-project">Project *</label>
+              <select id="ct-project" class="tf-select" formControlName="projectId">
+                @for (p of projects(); track p.id) {
+                  <option [value]="p.id">{{ p.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="tf-field">
+              <label for="ct-assignee">Assignee</label>
+              <select id="ct-assignee" class="tf-select" formControlName="assigneeId">
+                <option value="">Unassigned</option>
+                @for (m of teamMembers(); track m.id) {
+                  <option [value]="m.id">{{ m.fullName }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="ct-status">Status</label>
+              <select id="ct-status" class="tf-select" formControlName="status">
+                <option value="TODO">To Do</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="IN_REVIEW">In Review</option>
+                <option value="DONE">Done</option>
+              </select>
+            </div>
+            <div class="tf-field">
+              <label for="ct-priority">Priority</label>
+              <select id="ct-priority" class="tf-select" formControlName="priority">
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="URGENT">Urgent</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="ct-due">Due Date</label>
+              <input id="ct-due" type="date" class="tf-input" formControlName="dueDate" />
+            </div>
+            <div class="tf-field">
+              <label for="ct-hours">Estimated Hours</label>
+              <input id="ct-hours" type="number" min="1" class="tf-input" formControlName="estimatedHours" />
+            </div>
+          </div>
+
+          <div class="tf-field">
+            <label for="ct-tags">Tags (comma separated)</label>
+            <input id="ct-tags" type="text" class="tf-input" formControlName="tagsInput" placeholder="frontend, ui, sprint-4" />
+          </div>
+
+          <div class="tf-modal-footer">
+            <button type="button" class="tf-btn tf-btn-secondary" (click)="showCreateModal.set(false)">Cancel</button>
+            <button type="submit" class="tf-btn tf-btn-primary" [disabled]="submitting()">
+              {{ submitting() ? 'Creating...' : 'Create Task' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Task Detail & Edit Modal -->
+  @if (selectedTask(); as task) {
+    <div class="tf-modal-backdrop" (click)="selectedTask.set(null)" role="presentation">
+      <div class="tf-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="detail-task-title">
+        <div class="tf-modal-header">
+          <div>
+            <span class="modal-eyebrow">{{ task.projectName }}</span>
+            <h2 id="detail-task-title">Task Details</h2>
+          </div>
+          <button type="button" class="tf-modal-close" (click)="selectedTask.set(null)" aria-label="Close">✕</button>
+        </div>
+
+        <form [formGroup]="detailForm" (ngSubmit)="saveTaskDetail()" class="tf-form-grid">
+          <div class="tf-field">
+            <label for="dt-title">Title *</label>
+            <input id="dt-title" type="text" class="tf-input" formControlName="title" />
+          </div>
+
+          <div class="tf-field">
+            <label for="dt-desc">Description</label>
+            <textarea id="dt-desc" rows="3" class="tf-textarea" formControlName="description"></textarea>
+          </div>
+
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="dt-status">Status</label>
+              <select id="dt-status" class="tf-select" formControlName="status">
+                <option value="TODO">To Do</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="IN_REVIEW">In Review</option>
+                <option value="DONE">Done</option>
+              </select>
+            </div>
+            <div class="tf-field">
+              <label for="dt-priority">Priority</label>
+              <select id="dt-priority" class="tf-select" formControlName="priority">
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="URGENT">Urgent</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tf-form-row">
+            <div class="tf-field">
+              <label for="dt-assignee">Assignee</label>
+              <select id="dt-assignee" class="tf-select" formControlName="assigneeId">
+                <option value="">Unassigned</option>
+                @for (m of teamMembers(); track m.id) {
+                  <option [value]="m.id">{{ m.fullName }}</option>
+                }
+              </select>
+            </div>
+            <div class="tf-field">
+              <label for="dt-due">Due Date</label>
+              <input id="dt-due" type="date" class="tf-input" formControlName="dueDate" />
+            </div>
+          </div>
+
+          <div class="detail-timestamps">
+            <span>Created: {{ task.createdAt | date: 'MMM d, y' }}</span>
+            <span>Updated: {{ task.updatedAt | date: 'MMM d, y h:mm a' }}</span>
+          </div>
+
+          <div class="detail-modal-footer">
+            <button type="button" class="tf-btn tf-btn-danger" (click)="deleteSelectedTask()">
+              Delete Task
+            </button>
+            <div class="footer-right">
+              <button type="button" class="tf-btn tf-btn-secondary" (click)="selectedTask.set(null)">Cancel</button>
+              <button type="submit" class="tf-btn tf-btn-primary" [disabled]="submitting()">
+                {{ submitting() ? 'Saving...' : 'Save Changes' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</section>

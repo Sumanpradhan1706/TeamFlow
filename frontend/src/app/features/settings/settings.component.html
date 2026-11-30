@@ -1,0 +1,113 @@
+<section class="settings-page">
+  <header class="tf-page-header">
+    <div>
+      <h1 class="tf-page-title">Settings</h1>
+      <p class="tf-page-subtitle">Customize appearance, notification alerts, and review security status.</p>
+    </div>
+  </header>
+
+  <div class="settings-stack">
+    <!-- Appearance -->
+    <article class="tf-card settings-card">
+      <div class="settings-header">
+        <h2>Appearance</h2>
+        <p>Switch between light and dark workspace themes.</p>
+      </div>
+
+      <div class="theme-options">
+        <button
+          type="button"
+          class="theme-choice"
+          [class.is-active]="!themeService.isDark()"
+          (click)="themeService.setTheme('light')"
+        >
+          <span class="theme-preview light-preview"></span>
+          <span>Light Mode</span>
+        </button>
+
+        <button
+          type="button"
+          class="theme-choice"
+          [class.is-active]="themeService.isDark()"
+          (click)="themeService.setTheme('dark')"
+        >
+          <span class="theme-preview dark-preview"></span>
+          <span>Dark Mode</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- Notifications -->
+    <article class="tf-card settings-card">
+      <div class="settings-header">
+        <h2>Notifications</h2>
+        <p>Choose which workspace updates you want to receive.</p>
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <div>
+            <strong>Email Digests</strong>
+            <span>Receive a daily summary of project activity</span>
+          </div>
+          <input
+            type="checkbox"
+            [ngModel]="emailNotifications()"
+            (ngModelChange)="emailNotifications.set($event); savePreferences()"
+          />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <strong>Task Assignments</strong>
+            <span>Notify immediately when a task is assigned to you</span>
+          </div>
+          <input
+            type="checkbox"
+            [ngModel]="taskNotifications()"
+            (ngModelChange)="taskNotifications.set($event); savePreferences()"
+          />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <strong>Deadline Reminders</strong>
+            <span>Remind 24 hours before a task or milestone is due</span>
+          </div>
+          <input
+            type="checkbox"
+            [ngModel]="deadlineReminders()"
+            (ngModelChange)="deadlineReminders.set($event); savePreferences()"
+          />
+        </label>
+      </div>
+    </article>
+
+    <!-- Account & Security -->
+    <article class="tf-card settings-card">
+      <div class="settings-header">
+        <h2>Account &amp; Security</h2>
+        <p>Active session and authentication configuration.</p>
+      </div>
+
+      <div class="security-rows">
+        <div class="security-row">
+          <span>Signed-in Account</span>
+          <strong>{{ authService.currentUser()?.email || 'Authenticated User' }}</strong>
+        </div>
+        <div class="security-row">
+          <span>Session Storage</span>
+          <strong>HttpOnly JWT Cookie (Not exposed to JavaScript)</strong>
+        </div>
+        <div class="security-row">
+          <span>CSRF Protection</span>
+          <strong>Enabled (XSRF-TOKEN / X-XSRF-TOKEN)</strong>
+        </div>
+      </div>
+
+      <div class="security-footer">
+        <a routerLink="/profile" class="tf-btn tf-btn-secondary">View Profile</a>
+      </div>
+    </article>
+  </div>
+</section>

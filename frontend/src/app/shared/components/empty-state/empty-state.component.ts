@@ -28,22 +28,22 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
         align-items: center;
         justify-content: center;
         text-align: center;
-        padding: 3rem 1.5rem;
+        padding: 2.5rem 1.5rem;
         border: 1px dashed var(--color-border);
-        border-radius: var(--radius-2xl);
+        border-radius: var(--radius-lg);
         background: var(--color-surface);
       }
 
       .empty-icon {
-        width: 3rem;
-        height: 3rem;
-        border-radius: var(--radius-xl);
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--radius-md);
         background: var(--color-primary-light);
-        color: var(--color-primary);
+        color: var(--color-text-secondary);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 1rem;
+        margin-bottom: 0.875rem;
       }
 
       .empty-title {

@@ -1,0 +1,150 @@
+<section class="teams-page">
+  <header class="tf-page-header">
+    <div>
+      <h1 class="tf-page-title">Team Directory</h1>
+      <p class="tf-page-subtitle">
+        View workspace collaborators, roles, availability, and project workload.
+      </p>
+    </div>
+  </header>
+
+  <div class="tf-card filters-bar">
+    <input
+      type="search"
+      class="tf-input search-input"
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+      placeholder="Search by name, email, or title..."
+      aria-label="Search team members"
+    />
+
+    <select
+      class="tf-select role-select"
+      [ngModel]="roleFilter()"
+      (ngModelChange)="roleFilter.set($event)"
+      aria-label="Filter by role"
+    >
+      <option value="">All Roles</option>
+      <option value="ADMIN">Admin</option>
+      <option value="PROJECT_MANAGER">Project Manager</option>
+      <option value="TEAM_MEMBER">Team Member</option>
+    </select>
+
+    <select
+      class="tf-select dept-select"
+      [ngModel]="departmentFilter()"
+      (ngModelChange)="departmentFilter.set($event)"
+      aria-label="Filter by department"
+    >
+      <option value="">All Departments</option>
+      @for (dept of departments(); track dept) {
+        <option [value]="dept">{{ dept }}</option>
+      }
+    </select>
+  </div>
+
+  @if (loading()) {
+    <app-skeleton-loader variant="cards" [count]="6" />
+  } @else if (error(); as err) {
+    <div class="tf-error-banner" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="tf-btn tf-btn-secondary" (click)="loadMembers()">Retry</button>
+    </div>
+  } @else if (filteredMembers().length === 0) {
+    <app-empty-state
+      title="No team members found"
+      description="Try clearing your search or role filters."
+    />
+  } @else {
+    <div class="team-grid">
+      @for (member of filteredMembers(); track member.id) {
+        <button
+          type="button"
+          class="tf-card member-card"
+          (click)="openMemberProfile(member)"
+        >
+          <div class="member-card-header">
+            <app-avatar
+              [initials]="member.initials"
+              [color]="member.avatarColor"
+              [name]="member.fullName"
+              [presence]="member.status"
+              size="md"
+            />
+            <app-status-badge [value]="member.role" />
+          </div>
+
+          <div class="member-card-body">
+            <h2>{{ member.fullName }}</h2>
+            <p class="member-title">{{ member.jobTitle }}</p>
+            <p class="member-email">{{ member.email }}</p>
+          </div>
+
+          <div class="member-card-stats">
+            <div class="stat-pill">
+              <span class="stat-num">{{ member.activeProjectsCount }}</span>
+              <span class="stat-lbl">Projects</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-num">{{ member.assignedTasksCount }}</span>
+              <span class="stat-lbl">Tasks</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-num">{{ member.department }}</span>
+              <span class="stat-lbl">Dept</span>
+            </div>
+          </div>
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Member Profile Modal -->
+  @if (selectedMember(); as member) {
+    <div class="tf-modal-backdrop" (click)="selectedMember.set(null)" role="presentation">
+      <div class="tf-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <div class="tf-modal-header">
+          <div class="modal-profile-head">
+            <app-avatar
+              [initials]="member.initials"
+              [color]="member.avatarColor"
+              [name]="member.fullName"
+              [presence]="member.status"
+              size="lg"
+            />
+            <div>
+              <h2>{{ member.fullName }}</h2>
+              <p class="modal-sub">{{ member.jobTitle }} • {{ member.department }}</p>
+              <div class="modal-badges">
+                <app-status-badge [value]="member.role" />
+                <app-status-badge [value]="member.status" />
+              </div>
+            </div>
+          </div>
+          <button type="button" class="tf-modal-close" (click)="selectedMember.set(null)" aria-label="Close">✕</button>
+        </div>
+
+        <p class="modal-email">Email: <a [href]="'mailto:' + member.email">{{ member.email }}</a></p>
+
+        <h3 class="assigned-heading">Assigned Tasks</h3>
+        @if (loadingMemberTasks()) {
+          <app-skeleton-loader variant="rows" [count]="3" />
+        } @else if (memberTasks().length === 0) {
+          <p class="no-tasks-msg">No tasks currently assigned.</p>
+        } @else {
+          <div class="assigned-tasks-list">
+            @for (task of memberTasks(); track task.id) {
+              <div class="assigned-task-row">
+                <div>
+                  <div class="task-name">{{ task.title }}</div>
+                  <div class="task-proj">{{ task.projectName }}</div>
+                </div>
+                <app-status-badge [value]="task.status" />
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

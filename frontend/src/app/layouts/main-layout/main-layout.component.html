@@ -17,11 +17,12 @@
       <a routerLink="/dashboard" class="brand-link" (click)="closeMobileMenu()">
         <span class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 36 36" fill="none">
-            <rect width="36" height="36" rx="10" fill="#10b981" />
+            <rect width="36" height="36" rx="8" fill="currentColor" class="brand-bg" />
             <path
               d="M10.5 12.5h15M18 12.5v12M12.5 19h5.5"
-              stroke="#ffffff"
-              stroke-width="2.5"
+              stroke="currentColor"
+              class="brand-stroke"
+              stroke-width="2.4"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
@@ -29,7 +30,6 @@
         </span>
         <span class="brand-text">
           <span class="brand-title">TeamFlow</span>
-          <span class="brand-subtitle">Workspace</span>
         </span>
       </a>
 
@@ -167,7 +167,7 @@
 
     <div class="sidebar-footer">
       <div class="user-summary">
-        <app-avatar [initials]="userInitials()" color="#10b981" [name]="userFullName()" size="sm" />
+        <app-avatar [initials]="userInitials()" color="#3f3f46" [name]="userFullName()" size="sm" />
         <div class="user-meta">
           <span class="user-name">{{ userFullName() }}</span>
           <span class="user-role">{{ currentUser()?.role?.replace('_', ' ') || 'Member' }}</span>
@@ -259,7 +259,7 @@
         </a>
 
         <a routerLink="/profile" class="profile-chip" title="View profile">
-          <app-avatar [initials]="userInitials()" color="#10b981" [name]="userFullName()" size="xs" />
+          <app-avatar [initials]="userInitials()" color="#3f3f46" [name]="userFullName()" size="xs" />
           <span class="profile-chip-name">{{ currentUser()?.firstName || 'User' }}</span>
         </a>
       </div>

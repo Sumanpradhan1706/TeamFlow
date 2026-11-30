@@ -1,0 +1,132 @@
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 48rem;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.settings-header {
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.theme-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.875rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+
+  &.is-active {
+    border-color: var(--color-text);
+  }
+}
+
+.theme-preview {
+  width: 1.75rem;
+  height: 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+
+.light-preview {
+  background: #fafafa;
+}
+
+.dark-preview {
+  background: #111113;
+}
+
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-subtle);
+  cursor: pointer;
+
+  strong {
+    display: block;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+  }
+
+  span {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+  }
+
+  input[type='checkbox'] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-primary);
+  }
+}
+
+.security-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.security-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: var(--font-size-xs);
+
+  &:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  span {
+    color: var(--color-text-muted);
+  }
+
+  strong {
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.security-footer {
+  display: flex;
+  justify-content: flex-end;
+}
