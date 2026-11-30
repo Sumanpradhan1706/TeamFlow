@@ -1,80 +1,143 @@
 <div class="auth-shell">
-  <!-- Left Brand & Product Showcase Panel (Desktop) -->
-  <aside class="auth-brand-panel" aria-label="TeamFlow overview">
-    <div class="brand-glow" aria-hidden="true"></div>
+  <!-- Left Brand & Abstract Workflow Showcase Panel -->
+  <aside class="auth-brand-panel" aria-label="TeamFlow workspace overview">
+    <div class="brand-grid-bg" aria-hidden="true"></div>
+    <div class="brand-glow brand-glow-top" aria-hidden="true"></div>
+    <div class="brand-glow brand-glow-bottom" aria-hidden="true"></div>
 
-    <div class="brand-header">
+    <header class="brand-header">
       <div class="brand-mark">
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="url(#tf-brand-grad)" />
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="url(#tf-logo-grad)" />
           <path
-            d="M9 11h14M16 11v11M11 17h5"
+            d="M10.5 12.5h15M18 12.5v12M12.5 19h5.5"
             stroke="#ffffff"
-            stroke-width="2.4"
+            stroke-width="2.5"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
           <defs>
-            <linearGradient id="tf-brand-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <linearGradient id="tf-logo-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
               <stop stop-color="#10b981" />
-              <stop offset="1" stop-color="#059669" />
+              <stop offset="1" stop-color="#047857" />
             </linearGradient>
           </defs>
         </svg>
       </div>
       <span class="brand-name">TeamFlow</span>
-    </div>
+    </header>
 
-    <div class="brand-body">
-      <div class="brand-pill">Modern Project Operations</div>
-      <h1 class="brand-headline">Plan, ship, and align your team in one workspace.</h1>
-      <p class="brand-copy">
-        Streamline sprints, track cross-functional deliverables, and keep every stakeholder in sync with zero clutter.
+    <div class="brand-content">
+      <div class="brand-badge">
+        <span class="badge-pulse" aria-hidden="true"></span>
+        <span>Project &amp; Team Operations</span>
+      </div>
+
+      <h1 class="brand-headline">Bring your team's work together.</h1>
+      <p class="brand-description">
+        Coordinate projects, track sprint deliverables, and keep every teammate aligned from kickoff to launch in one calm, focused workspace.
       </p>
 
-      <ul class="brand-features">
-        <li>
-          <span class="feature-dot" aria-hidden="true"></span>
+      <!-- Abstract Connected Workflow Visual (CSS + SVG) -->
+      <div class="workflow-visual" aria-hidden="true">
+        <svg class="workflow-connectors" viewBox="0 0 420 180" fill="none">
+          <path
+            d="M92 48 C155 48, 155 92, 212 92"
+            stroke="url(#tf-line-1)"
+            stroke-width="1.75"
+            stroke-dasharray="4 4"
+          />
+          <path
+            d="M92 132 C155 132, 155 92, 212 92"
+            stroke="url(#tf-line-2)"
+            stroke-width="1.75"
+          />
+          <path
+            d="M296 92 C332 92, 336 92, 360 92"
+            stroke="url(#tf-line-1)"
+            stroke-width="1.75"
+          />
+          <circle cx="212" cy="92" r="4" fill="#10b981" />
+          <defs>
+            <linearGradient id="tf-line-1" x1="90" y1="48" x2="360" y2="92" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#34d399" stop-opacity="0.35" />
+              <stop offset="1" stop-color="#10b981" stop-opacity="0.9" />
+            </linearGradient>
+            <linearGradient id="tf-line-2" x1="90" y1="132" x2="212" y2="92" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#38bdf8" stop-opacity="0.35" />
+              <stop offset="1" stop-color="#10b981" stop-opacity="0.85" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="wf-node wf-node-projects">
+          <span class="wf-node-icon wf-icon-emerald">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+          </span>
           <div>
-            <strong>Structured execution</strong>
-            <span>Projects, tasks, and milestones connected end-to-end.</span>
+            <span class="wf-node-label">Projects</span>
+            <span class="wf-node-meta">6 active roadmaps</span>
           </div>
-        </li>
-        <li>
-          <span class="feature-dot" aria-hidden="true"></span>
+        </div>
+
+        <div class="wf-node wf-node-teams">
+          <span class="wf-node-icon wf-icon-sky">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </span>
           <div>
-            <strong>Real-time visibility</strong>
-            <span>Instant status clarity across teams and deadlines.</span>
+            <span class="wf-node-label">Teams</span>
+            <span class="wf-node-meta">Aligned ownership</span>
           </div>
-        </li>
-        <li>
-          <span class="feature-dot" aria-hidden="true"></span>
-          <div>
-            <strong>Enterprise-grade security</strong>
-            <span>HttpOnly session cookies with CSRF protection.</span>
+        </div>
+
+        <div class="wf-card-hub">
+          <div class="wf-hub-top">
+            <span class="wf-hub-title">Portal v2 Launch</span>
+            <span class="wf-status-pill">On Track</span>
           </div>
-        </li>
-      </ul>
+          <div class="wf-progress-track">
+            <div class="wf-progress-fill"></div>
+          </div>
+          <div class="wf-hub-bottom">
+            <div class="wf-avatars">
+              <span class="wf-avatar">ER</span>
+              <span class="wf-avatar">MV</span>
+              <span class="wf-avatar">PN</span>
+            </div>
+            <span class="wf-hub-stat">78% done</span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <footer class="brand-footer">
-      <span>TeamFlow SaaS Workspace</span>
-      <span>•</span>
-      <span>Built for high-velocity teams</span>
+      <span>TeamFlow</span>
+      <span class="footer-sep">•</span>
+      <span>Secure cookie-based workspace authentication</span>
     </footer>
   </aside>
 
-  <!-- Right Form Panel -->
+  <!-- Right Authentication Form Panel -->
   <main class="auth-form-panel">
     <header class="auth-topbar">
       <div class="mobile-brand">
         <div class="brand-mark brand-mark-sm">
-          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect width="32" height="32" rx="8" fill="#10b981" />
+          <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#10b981" />
             <path
-              d="M9 11h14M16 11v11M11 17h5"
+              d="M10.5 12.5h15M18 12.5v12M12.5 19h5.5"
               stroke="#ffffff"
-              stroke-width="2.4"
+              stroke-width="2.5"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
@@ -91,13 +154,13 @@
         [title]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
       >
         @if (themeService.isDark()) {
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
           </svg>
           <span>Light</span>
         } @else {
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
           </svg>
           <span>Dark</span>

@@ -33,39 +33,6 @@
   }
 }
 
-.brand-grid-bg {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: 36px 36px;
-  mask-image: radial-gradient(ellipse at 35% 40%, #000 35%, transparent 80%);
-  pointer-events: none;
-}
-
-.brand-glow {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.brand-glow-top {
-  top: -120px;
-  left: -90px;
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0) 70%);
-}
-
-.brand-glow-bottom {
-  bottom: -140px;
-  right: -100px;
-  width: 380px;
-  height: 380px;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.14) 0%, rgba(14, 165, 233, 0) 70%);
-}
-
 .brand-header {
   position: relative;
   z-index: 1;
