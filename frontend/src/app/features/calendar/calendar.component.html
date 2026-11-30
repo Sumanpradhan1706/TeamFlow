@@ -1,0 +1,140 @@
+<section class="calendar-page">
+  <header class="tf-page-header">
+    <div>
+      <h1 class="tf-page-title">Calendar &amp; Milestones</h1>
+      <p class="tf-page-subtitle">
+        Track project deadlines, sprint releases, and team milestones.
+      </p>
+    </div>
+
+    <div class="header-controls">
+      <select
+        class="tf-select type-select"
+        [ngModel]="typeFilter()"
+        (ngModelChange)="typeFilter.set($event)"
+        aria-label="Filter events by type"
+      >
+        <option value="">All Events</option>
+        <option value="MILESTONE">Milestones</option>
+        <option value="DEADLINE">Deadlines</option>
+        <option value="MEETING">Meetings</option>
+        <option value="RELEASE">Releases</option>
+      </select>
+
+      <div class="tf-segmented" role="group" aria-label="Calendar view mode">
+        <button type="button" [class.is-active]="viewMode() === 'month'" (click)="viewMode.set('month')">
+          Month
+        </button>
+        <button type="button" [class.is-active]="viewMode() === 'list'" (click)="viewMode.set('list')">
+          List
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <app-skeleton-loader variant="cards" [count]="4" />
+  } @else if (error(); as err) {
+    <div class="tf-error-banner" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="tf-btn tf-btn-secondary" (click)="loadEvents()">Retry</button>
+    </div>
+  } @else if (filteredEvents().length === 0) {
+    <app-empty-state
+      title="No calendar events"
+      description="No milestones or deadlines match the selected filter."
+    />
+  } @else if (viewMode() === 'month') {
+    <div class="tf-card calendar-card">
+      <div class="calendar-toolbar">
+        <h2>{{ monthLabel() }}</h2>
+        <div class="month-nav">
+          <button type="button" class="tf-btn tf-btn-secondary" (click)="previousMonth()">Prev</button>
+          <button type="button" class="tf-btn tf-btn-secondary" (click)="goToday()">Today</button>
+          <button type="button" class="tf-btn tf-btn-secondary" (click)="nextMonth()">Next</button>
+        </div>
+      </div>
+
+      <div class="calendar-grid-scroll">
+        <div class="calendar-grid">
+          @for (day of weekdays; track day) {
+            <div class="weekday-header">{{ day }}</div>
+          }
+
+          @for (cell of calendarCells(); track cell.isoDate) {
+            <div
+              class="day-cell"
+              [class.is-outside]="!cell.isCurrentMonth"
+              [class.is-today]="cell.isToday"
+            >
+              <span class="day-number">{{ cell.dayNumber }}</span>
+              <div class="day-events">
+                @for (ev of cell.events; track ev.id) {
+                  <button
+                    type="button"
+                    class="event-pill"
+                    [style.borderLeftColor]="ev.color"
+                    (click)="selectedEvent.set(ev)"
+                  >
+                    {{ ev.title }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="events-list">
+      @for (ev of filteredEvents(); track ev.id) {
+        <button type="button" class="tf-card event-list-card" (click)="selectedEvent.set(ev)">
+          <div class="event-date-box" [style.borderColor]="ev.color">
+            <span class="date-month">{{ ev.startDate | date: 'MMM' }}</span>
+            <span class="date-day">{{ ev.startDate | date: 'd' }}</span>
+          </div>
+          <div class="event-list-body">
+            <div class="event-list-top">
+              <h3>{{ ev.title }}</h3>
+              <app-status-badge [value]="ev.type" />
+            </div>
+            <p>{{ ev.description }}</p>
+            @if (ev.projectName) {
+              <span class="event-project">{{ ev.projectName }}</span>
+            }
+          </div>
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Event Details Modal -->
+  @if (selectedEvent(); as ev) {
+    <div class="tf-modal-backdrop" (click)="selectedEvent.set(null)" role="presentation">
+      <div class="tf-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <div class="tf-modal-header">
+          <div>
+            <app-status-badge [value]="ev.type" />
+            <h2 class="mt-2">{{ ev.title }}</h2>
+          </div>
+          <button type="button" class="tf-modal-close" (click)="selectedEvent.set(null)" aria-label="Close">✕</button>
+        </div>
+
+        <p class="event-modal-desc">{{ ev.description || 'No description provided.' }}</p>
+
+        <div class="event-meta-grid">
+          <div>
+            <span class="meta-label">Start</span>
+            <strong>{{ ev.startDate | date: 'EEE, MMM d, y • h:mm a' }}</strong>
+          </div>
+          @if (ev.projectName) {
+            <div>
+              <span class="meta-label">Project</span>
+              <strong>{{ ev.projectName }}</strong>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>

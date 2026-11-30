@@ -1,10 +1,18 @@
+import { Component } from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { authGuard, guestGuard } from '../../../core/guards';
+import { apiCredentialsInterceptor, authErrorInterceptor } from '../../../core/interceptors';
 import { AuthUser } from '../../../core/models';
 import { AuthService } from '../../../core/services';
 import { resolveSafeReturnUrl } from '../auth-navigation.util';
 import { LoginComponent } from './login.component';
+
+@Component({ standalone: true, template: '<p>Dashboard Loaded</p>' })
+class DummyDashboardComponent {}
 
 describe('LoginComponent', () => {
   const mockUser: AuthUser = {
@@ -121,5 +129,79 @@ describe('LoginComponent', () => {
     expect(resolveSafeReturnUrl('https://evil.com')).toBe('/dashboard');
     expect(resolveSafeReturnUrl('/login')).toBe('/dashboard');
     expect(resolveSafeReturnUrl(null)).toBe('/dashboard');
+  });
+});
+
+describe('Login end-to-end Angular flow (with real AuthService & guards)', () => {
+  it('completes CSRF -> POST /api/auth/login -> navigates to /dashboard', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
+          { path: 'dashboard', component: DummyDashboardComponent, canActivate: [authGuard] },
+        ]),
+        provideHttpClient(withInterceptors([apiCredentialsInterceptor, authErrorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+
+    const router = TestBed.inject(Router);
+    const httpMock = TestBed.inject(HttpTestingController);
+    const authService = TestBed.inject(AuthService);
+
+    // 1. Navigate to /login -> guestGuard checks /api/auth/me -> 401
+    const navPromise = router.navigateByUrl('/login');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const meReq = httpMock.expectOne('/api/auth/me');
+    meReq.flush(
+      { status: 401, error: 'Unauthorized', message: 'Authentication is required' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+    await navPromise;
+    expect(router.url).toBe('/login');
+
+    // 2. Render LoginComponent and click Sign In button
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+
+    const emailInput = fixture.nativeElement.querySelector('#login-email') as HTMLInputElement;
+    const passwordInput = fixture.nativeElement.querySelector('#login-password') as HTMLInputElement;
+    const submitBtn = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+    emailInput.value = 'elena@teamflow.io';
+    emailInput.dispatchEvent(new Event('input'));
+    passwordInput.value = 'Password123!';
+    passwordInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(submitBtn.disabled).toBe(false);
+    submitBtn.click();
+
+    // 3. CSRF initialized -> POST /api/auth/login -> navigate to /dashboard
+    const csrfReq = httpMock.expectOne('/api/auth/csrf');
+    expect(csrfReq.request.method).toBe('GET');
+    expect(csrfReq.request.withCredentials).toBe(true);
+    csrfReq.flush(null);
+
+    const loginReq = httpMock.expectOne('/api/auth/login');
+    expect(loginReq.request.method).toBe('POST');
+    expect(loginReq.request.withCredentials).toBe(true);
+    loginReq.flush({
+      success: true,
+      message: 'Login successful',
+      data: {
+        userId: 1,
+        firstName: 'Elena',
+        lastName: 'Rostova',
+        email: 'elena@teamflow.io',
+        role: 'ADMIN',
+      },
+    });
+
+    await fixture.whenStable();
+    httpMock.verify();
+
+    expect(authService.isAuthenticated()).toBe(true);
+    expect(router.url).toBe('/dashboard');
   });
 });
