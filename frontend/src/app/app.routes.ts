@@ -1,19 +1,9 @@
-import { Component } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/guards';
 import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
-
-/**
- * Minimal route target placeholder for Phase 2A/2B protected routes.
- * Actual feature components will be wired in subsequent phases.
- */
-@Component({
-  standalone: true,
-  template: '',
-})
-export class RoutePlaceholderComponent {}
+import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 
 export const routes: Routes = [
   {
@@ -34,57 +24,76 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'dashboard',
-    component: RoutePlaceholderComponent,
-    canActivate: [authGuard],
-    title: 'Dashboard — TeamFlow',
-  },
-  {
-    path: 'projects',
-    component: RoutePlaceholderComponent,
-    canActivate: [authGuard],
-    title: 'Projects — TeamFlow',
-  },
-  {
-    path: 'tasks',
-    component: RoutePlaceholderComponent,
-    canActivate: [authGuard],
-    title: 'Tasks — TeamFlow',
-  },
-  {
-    path: 'team',
-    component: RoutePlaceholderComponent,
-    canActivate: [authGuard],
-    title: 'Team — TeamFlow',
-  },
-  {
-    path: 'calendar',
-    component: RoutePlaceholderComponent,
-    canActivate: [authGuard],
-    title: 'Calendar — TeamFlow',
-  },
-  {
-    path: 'notifications',
-    component: RoutePlaceholderComponent,
-    canActivate: [authGuard],
-    title: 'Notifications — TeamFlow',
-  },
-  {
-    path: 'profile',
-    component: RoutePlaceholderComponent,
-    canActivate: [authGuard],
-    title: 'Profile — TeamFlow',
-  },
-  {
-    path: 'settings',
-    component: RoutePlaceholderComponent,
-    canActivate: [authGuard],
-    title: 'Settings — TeamFlow',
-  },
-  {
     path: '',
-    pathMatch: 'full',
-    redirectTo: 'dashboard',
+    component: MainLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+        title: 'Dashboard — TeamFlow',
+      },
+      {
+        path: 'projects',
+        loadComponent: () =>
+          import('./features/projects/projects-list.component').then(
+            (m) => m.ProjectsListComponent,
+          ),
+        title: 'Projects — TeamFlow',
+      },
+      {
+        path: 'projects/:id',
+        loadComponent: () =>
+          import('./features/projects/project-detail.component').then(
+            (m) => m.ProjectDetailComponent,
+          ),
+        title: 'Project Details — TeamFlow',
+      },
+      {
+        path: 'tasks',
+        loadComponent: () =>
+          import('./features/tasks/tasks.component').then((m) => m.TasksComponent),
+        title: 'Tasks — TeamFlow',
+      },
+      {
+        path: 'team',
+        loadComponent: () =>
+          import('./features/teams/teams.component').then((m) => m.TeamsComponent),
+        title: 'Team — TeamFlow',
+      },
+      {
+        path: 'calendar',
+        loadComponent: () =>
+          import('./features/calendar/calendar.component').then((m) => m.CalendarComponent),
+        title: 'Calendar — TeamFlow',
+      },
+      {
+        path: 'notifications',
+        loadComponent: () =>
+          import('./features/notifications/notifications.component').then(
+            (m) => m.NotificationsComponent,
+          ),
+        title: 'Notifications — TeamFlow',
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./features/profile/profile.component').then((m) => m.ProfileComponent),
+        title: 'Profile — TeamFlow',
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+        title: 'Settings — TeamFlow',
+      },
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'dashboard',
+      },
+    ],
   },
   {
     path: '**',

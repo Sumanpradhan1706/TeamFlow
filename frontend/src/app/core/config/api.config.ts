@@ -1,9 +1,9 @@
 import { InjectionToken } from '@angular/core';
+import { environment } from '../../../environments/environment';
 
 /**
  * Injection token for the TeamFlow backend API base URL.
- * Defaults to '/api' for local development (forwarded by Angular's dev proxy).
- * Can be provided with a different value in app.config.ts or per environment.
+ * Defaults to `environment.apiBaseUrl` ('/api' for local dev proxy and same-origin prod).
  */
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   providedIn: 'root',
@@ -13,7 +13,7 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
 /**
  * Default base URL for the backend Spring Boot REST API.
  */
-export const DEFAULT_API_BASE_URL = '/api';
+export const DEFAULT_API_BASE_URL = environment.apiBaseUrl;
 
 /**
  * Centralized API endpoints map for consistent URL path resolution across services.
