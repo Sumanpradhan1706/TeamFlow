@@ -1,12 +1,15 @@
+import { Component } from '@angular/core';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { RoutePlaceholderComponent } from '../../app.routes';
 import { AuthUser } from '../models';
 import { AuthService } from '../services';
 import { apiCredentialsInterceptor } from './api-credentials.interceptor';
 import { authErrorInterceptor } from './auth-error.interceptor';
+
+@Component({ standalone: true, template: '' })
+class TestDummyRouteComponent {}
 
 describe('authErrorInterceptor', () => {
   let http: HttpClient;
@@ -26,8 +29,8 @@ describe('authErrorInterceptor', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'login', component: RoutePlaceholderComponent },
-          { path: 'projects', component: RoutePlaceholderComponent },
+          { path: 'login', component: TestDummyRouteComponent },
+          { path: 'projects', component: TestDummyRouteComponent },
         ]),
         provideHttpClient(
           withInterceptors([apiCredentialsInterceptor, authErrorInterceptor]),

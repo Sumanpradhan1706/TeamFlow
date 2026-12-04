@@ -1,4 +1,5 @@
 @use './app/features/auth/auth-form.shared';
+@use './app/shared/styles/workspace';
 
 /* ==========================================================================
    TeamFlow Design System Foundation
@@ -72,40 +73,40 @@
    -------------------------------------------------------------------------- */
 :root,
 [data-theme='light'] {
-  /* Green Primary Accent Palette */
-  --color-primary: #10b981;          /* Emerald 500 */
-  --color-primary-hover: #059669;    /* Emerald 600 */
-  --color-primary-active: #047857;   /* Emerald 700 */
-  --color-primary-light: #ecfdf5;    /* Emerald 50 */
-  --color-primary-subtle: #d1fae5;   /* Emerald 100 */
+  /* Monochrome Primary Accent Palette */
+  --color-primary: #18181b;          /* Zinc 900 */
+  --color-primary-hover: #27272a;    /* Zinc 800 */
+  --color-primary-active: #09090b;   /* Zinc 950 */
+  --color-primary-light: #f4f4f5;    /* Zinc 100 */
+  --color-primary-subtle: #e4e4e7;   /* Zinc 200 */
   --color-primary-contrast: #ffffff;
-  --color-primary-rgb: 16, 185, 129;
+  --color-primary-rgb: 24, 24, 27;
 
   /* Secondary & Neutral Palette */
-  --color-secondary: #64748b;
-  --color-secondary-hover: #475569;
+  --color-secondary: #71717a;
+  --color-secondary-hover: #52525b;
   --color-secondary-contrast: #ffffff;
 
   /* Surface & Background Hierarchy */
-  --color-bg: #f8fafc;               /* Slate 50 - main app canvas */
+  --color-bg: #fafafa;               /* Clean off-white canvas */
   --color-surface: #ffffff;          /* Pure white card/modal surface */
-  --color-surface-hover: #f1f5f9;    /* Slate 100 */
-  --color-surface-active: #e2e8f0;   /* Slate 200 */
-  --color-surface-muted: #f8fafc;    /* Slate 50 */
+  --color-surface-hover: #f4f4f5;    /* Zinc 100 */
+  --color-surface-active: #e4e4e7;   /* Zinc 200 */
+  --color-surface-muted: #f4f4f5;    /* Zinc 100 */
   --color-surface-elevated: #ffffff; /* Elevated dropdowns, popovers */
 
   /* Text Colors */
-  --color-text: #0f172a;             /* Slate 900 - high contrast primary text */
-  --color-text-secondary: #475569;   /* Slate 600 - secondary labels */
-  --color-text-muted: #64748b;       /* Slate 500 - captions, hints */
-  --color-text-disabled: #94a3b8;    /* Slate 400 - disabled elements */
+  --color-text: #111113;             /* Near-black primary text */
+  --color-text-secondary: #52525b;   /* Zinc 600 - secondary labels */
+  --color-text-muted: #71717a;       /* Zinc 500 - captions, hints */
+  --color-text-disabled: #a1a1aa;    /* Zinc 400 - disabled elements */
   --color-text-inverse: #ffffff;     /* Inverse contrast text */
 
   /* Border & Divider Colors */
-  --color-border: #e2e8f0;           /* Slate 200 - standard borders */
-  --color-border-subtle: #f1f5f9;    /* Slate 100 - subtle dividers */
-  --color-border-hover: #cbd5e1;     /* Slate 300 - interactive border hover */
-  --color-border-focus: #10b981;     /* Primary accent border on focus */
+  --color-border: #e4e4e7;           /* Zinc 200 - subtle borders */
+  --color-border-subtle: #f4f4f5;    /* Zinc 100 - hairline dividers */
+  --color-border-hover: #d4d4d8;     /* Zinc 300 - interactive border hover */
+  --color-border-focus: #18181b;     /* Charcoal focus border */
 
   /* Status Colors */
   --color-success: #10b981;
@@ -147,40 +148,40 @@
    3. Dark Theme Design Tokens
    -------------------------------------------------------------------------- */
 [data-theme='dark'] {
-  /* Green Primary Accent Palette (Calibrated for dark contrast) */
-  --color-primary: #10b981;          /* Emerald 500 */
-  --color-primary-hover: #34d399;    /* Emerald 400 */
-  --color-primary-active: #059669;   /* Emerald 600 */
-  --color-primary-light: rgba(16, 185, 129, 0.15);
-  --color-primary-subtle: rgba(16, 185, 129, 0.25);
-  --color-primary-contrast: #0b0f17;
-  --color-primary-rgb: 16, 185, 129;
+  /* Monochrome Primary Accent Palette */
+  --color-primary: #f4f4f5;          /* Zinc 100 */
+  --color-primary-hover: #e4e4e7;    /* Zinc 200 */
+  --color-primary-active: #d4d4d8;   /* Zinc 300 */
+  --color-primary-light: #27272a;    /* Zinc 800 */
+  --color-primary-subtle: #3f3f46;   /* Zinc 700 */
+  --color-primary-contrast: #111113;
+  --color-primary-rgb: 244, 244, 245;
 
   /* Secondary & Neutral Palette */
-  --color-secondary: #94a3b8;
-  --color-secondary-hover: #cbd5e1;
-  --color-secondary-contrast: #0b0f17;
+  --color-secondary: #a1a1aa;
+  --color-secondary-hover: #d4d4d8;
+  --color-secondary-contrast: #111113;
 
   /* Surface & Background Hierarchy */
-  --color-bg: #0b0f17;               /* Deep charcoal SaaS dark canvas */
-  --color-surface: #111827;          /* Slate 900 surface */
-  --color-surface-hover: #1f2937;    /* Slate 800 */
-  --color-surface-active: #374151;   /* Slate 700 */
-  --color-surface-muted: #0f172a;    /* Muted slate container */
-  --color-surface-elevated: #1e293b; /* Elevated menus, modals */
+  --color-bg: #111113;               /* Deep charcoal canvas */
+  --color-surface: #18181b;          /* Elevated charcoal surface */
+  --color-surface-hover: #222226;    /* Hover charcoal */
+  --color-surface-active: #27272a;   /* Active charcoal */
+  --color-surface-muted: #141416;    /* Muted charcoal container */
+  --color-surface-elevated: #202024; /* Elevated menus, modals */
 
   /* Text Colors */
-  --color-text: #f8fafc;             /* Slate 50 - high contrast */
-  --color-text-secondary: #cbd5e1;   /* Slate 300 - secondary labels */
-  --color-text-muted: #94a3b8;       /* Slate 400 - captions */
-  --color-text-disabled: #64748b;    /* Slate 500 - disabled */
-  --color-text-inverse: #0f172a;     /* Inverse contrast text */
+  --color-text: #f4f4f5;             /* Crisp off-white */
+  --color-text-secondary: #a1a1aa;   /* Zinc 400 - secondary labels */
+  --color-text-muted: #71717a;       /* Zinc 500 - captions */
+  --color-text-disabled: #52525b;    /* Zinc 600 - disabled */
+  --color-text-inverse: #111113;     /* Inverse contrast text */
 
   /* Border & Divider Colors */
-  --color-border: #1f2937;           /* Slate 800 - standard dark borders */
-  --color-border-subtle: #162032;    /* Dark subtle dividers */
-  --color-border-hover: #374151;     /* Slate 700 - interactive hover */
-  --color-border-focus: #10b981;     /* Primary accent border on focus */
+  --color-border: #27272a;           /* Zinc 800 - subtle dark borders */
+  --color-border-subtle: #1f1f23;    /* Hairline dark dividers */
+  --color-border-hover: #3f3f46;     /* Zinc 700 - interactive hover */
+  --color-border-focus: #a1a1aa;     /* Neutral focus border */
 
   /* Status Colors */
   --color-success: #34d399;
